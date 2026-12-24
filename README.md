@@ -60,6 +60,13 @@ npm run build     # production build
 npm run preview   # preview production build
 ```
 
+## Vercel deployment
+- Set the Vercel project Root Directory to `frontend`, Framework Preset to Vite, and Output Directory to `dist`.
+- Set the Vercel environment variable `VITE_API_URL` to `https://omninova-e-commerce.onrender.com/api`.
+- `frontend/vercel.json` rewrites the app's client-side routes to the Vite entry point while leaving static assets untouched.
+- The sign-in and registration forms share `/account`; there are no separate `/login` or `/register` routes.
+- Keep `MONGODB_URI` and `JWT_SECRET` configured only in the backend hosting environment. Set the backend `CLIENT_URL` to the exact deployed Vercel origin.
+
 ## Included features
 - Responsive storefront, product search, category filtering and sorting
 - Six-category demo catalogue, promotional homepage sections and responsive product cards
