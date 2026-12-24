@@ -323,16 +323,26 @@ function Checkout() {
   return <main className="wrap page narrow"><div className="page-title"><span className="eyebrow">ALMOST YOURS</span><h1>Delivery details</h1></div><form className="form-card" onSubmit={submit}>{['fullName', 'line1', 'city', 'postalCode', 'phone'].map(k => <label key={k}>{({ fullName: 'Full name', line1: 'Street address', city: 'City', postalCode: 'Postal code', phone: 'Phone number' })[k]}<input required value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} /></label>)}<p>Payment method: Cash on Delivery</p>{error && <p className="error">{error}</p>}<button className="btn btn-dark full" disabled={busy}>{busy ? 'Placing order...' : `Place order · ${money(cart.reduce((s, x) => s + x.price * x.quantity, 0))}`}</button></form></main>;
 }
 
-function Account() {
+function Account({ initialMode = 'login' }) {
   const { user, login, register, logout } = useStore();
-  const [mode, setMode] = useState('login');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [orders, setOrders] = useState([]);
   useEffect(() => { if (user) api.get('/orders/my').then(r => setOrders(r.data)).catch(() => setError('Your orders could not be loaded.')); }, [user]);
+  const toggleMode = () => {
+    const nextMode = mode === 'login' ? 'register' : 'login';
+    if (location.pathname === '/login' || location.pathname === '/register') {
+      navigate(nextMode === 'login' ? '/login' : '/register');
+      return;
+    }
+    setMode(nextMode);
+  };
   const submit = async e => { e.preventDefault(); setError(''); try { if (mode === 'login') await login(form.email, form.password); else await register(form.name, form.email, form.password); } catch (err) { setError(err.response?.data?.message || 'Unable to continue.'); } };
   if (user) return <main className="wrap page"><div className="page-title"><span className="eyebrow">YOUR OMNINOVA</span><h1>Hello, {user.name.split(' ')[0]}.</h1><p>{user.email} · {user.role}</p><button className="btn btn-outline" onClick={logout}>Sign out <LogOut size={16} /></button>{user.role === 'admin' && <Link className="btn btn-dark account-admin-link" to="/admin">Open admin dashboard</Link>}</div><h2 className="subheading">Your orders</h2>{orders.length ? orders.map(o => <div className="order-row" key={o._id}><div><b>Order #{o._id.slice(-7).toUpperCase()}</b><small>{new Date(o.createdAt).toLocaleDateString()}</small></div><span className="status">{o.status}</span><b>{money(o.total)}</b></div>) : <div className="empty">No orders yet. <Link to="/shop">Discover the collection</Link></div>}</main>;
-  return <main className="wrap page narrow"><div className="page-title"><span className="eyebrow">WELCOME TO OMNINOVA</span><h1>{mode === 'login' ? 'Good to see you.' : 'Create your account.'}</h1><p>Sign in to keep your favourites and orders together.</p></div><form className="form-card" onSubmit={submit}>{mode === 'register' && <label>Your name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>}<label>Email address<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label><label>Password<input required type="password" minLength="8" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>{error && <p className="error">{error}</p>}<button className="btn btn-dark full">{mode === 'login' ? 'Sign in' : 'Create account'}</button><button type="button" className="text-link centered" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button></form></main>;
+  return <main className="wrap page narrow"><div className="page-title"><span className="eyebrow">WELCOME TO OMNINOVA</span><h1>{mode === 'login' ? 'Good to see you.' : 'Create your account.'}</h1><p>Sign in to keep your favourites and orders together.</p></div><form className="form-card" onSubmit={submit}>{mode === 'register' && <label>Your name<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>}<label>Email address<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label><label>Password<input required type="password" minLength="8" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /></label>{error && <p className="error">{error}</p>}<button className="btn btn-dark full">{mode === 'login' ? 'Sign in' : 'Create account'}</button><button type="button" className="text-link centered" onClick={toggleMode}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button></form></main>;
 }
 
 function Admin() {
@@ -396,5 +406,5 @@ function Footer() {
 }
 
 export default function App() {
-  return <><Header /><Routes><Route path="/" element={<Home />} /><Route path="/shop" element={<Shop />} /><Route path="/wishlist" element={<Wishlist />} /><Route path="/product/:id" element={<ProductDetail />} /><Route path="/cart" element={<Cart />} /><Route path="/checkout" element={<Checkout />} /><Route path="/account" element={<Account />} /><Route path="/admin" element={<Admin />} /><Route path="*" element={<div className="empty">Page not found. <Link to="/">Return home</Link></div>} /></Routes></>;
+  return <><Header /><Routes><Route path="/" element={<Home />} /><Route path="/shop" element={<Shop />} /><Route path="/wishlist" element={<Wishlist />} /><Route path="/product/:id" element={<ProductDetail />} /><Route path="/cart" element={<Cart />} /><Route path="/checkout" element={<Checkout />} /><Route path="/account" element={<Account />} /><Route path="/login" element={<Account key="login" initialMode="login" />} /><Route path="/register" element={<Account key="register" initialMode="register" />} /><Route path="/admin" element={<Admin />} /><Route path="*" element={<div className="empty">Page not found. <Link to="/">Return home</Link></div>} /></Routes></>;
 }
