@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { protect, adminOnly } from '../middleware/authMiddleware.js';
+import { dashboard, adminProducts, createProduct, updateProduct, deleteProduct, adminOrders, updateOrderStatus, customers } from '../controllers/adminController.js';
+const router = Router();
+router.use(protect, adminOnly);
+router.get('/dashboard', dashboard);
+router.get('/products', adminProducts);
+router.post('/products', createProduct);
+router.put('/products/:id', updateProduct);
+router.delete('/products/:id', deleteProduct);
+router.get('/orders', adminOrders);
+router.patch('/orders/:id/status', updateOrderStatus);
+router.get('/customers', customers);
+export default router;
